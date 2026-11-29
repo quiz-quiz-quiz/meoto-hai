@@ -192,7 +192,7 @@
     .items-list li::before { content: '・'; margin-right: 4px; }
     .items-list li.no-dot::before { content: none; }
 
-        /* =========================================
+    /* =========================================
        エントリーページ用レイアウト（PCで右側に図）
     ========================================= */
     .entry-layout {
@@ -259,6 +259,24 @@
     /* =========================================
        作問者紹介
     ========================================= */
+    .creator-layout {
+      display: flex; flex-direction: column;
+    }
+    .creator-text { order: 1; }
+    .creator-image { order: 2; margin-top: 30px; text-align: center; }
+    .creator-image img { max-width: 100%; height: auto; border: 1px solid var(--color-border); }
+
+    @media (min-width: 850px) {
+      .creator-layout {
+        flex-direction: row; gap: 40px; align-items: flex-start;
+      }
+      .creator-text { flex: 1; min-width: 0; }
+      .creator-image {
+        width: 320px;
+        flex-shrink: 0; margin-top: 0;
+      }
+    }
+
     .creator-name { display: flex; align-items: center; font-size: 1.4rem; color: var(--color-text); margin-top: 0; margin-bottom: 15px; letter-spacing: 0.15em; }
     .creator-name .round-icon { margin-right: 0.75rem; }
     
@@ -622,31 +640,39 @@
 
   <!-- ★ 作問者紹介 テンプレート -->
   <template id="tmpl-creators">
-    <div class="page-container">
+    <div class="rules-container">
       <h2 class="page-title" v-fade>作問者紹介</h2>
       <div class="mizuhiki-line" v-fade></div>
       
       <template v-for="(creator, index) in creators" :key="creator.name">
-        <div class="creator-card" v-fade>
+        <div class="creator-card creator-layout" v-fade>
           
-          <h3 class="creator-name">
-            <img :src="creator.icon" alt="" class="round-icon">
-            {{ creator.name }}
-          </h3>
-          <!-- ★ ここの文章も自動的に pタグ なので均等割付が適用されます -->
-          <p style="line-height: 1.8; white-space: pre-wrap;" v-html="creator.intro"></p>
-          
-          <div class="example-questions" v-if="creator.questions && creator.questions.length > 0">
-            <h4>例題</h4>
-            <ul>
-              <li v-for="q in creator.questions">
-                <details>
-                  <summary><span class="q-text">Q. {{ q.text }}</span></summary>
-                  <span class="a-text">A. {{ q.answer }}</span>
-                </details>
-              </li>
-            </ul>
+          <!-- 左側（スマホ時は上部）：プロフィール＋例題 -->
+          <div class="creator-text">
+            <h3 class="creator-name">
+              <img :src="creator.icon" alt="" class="round-icon">
+              {{ creator.name }}
+            </h3>
+            <p style="line-height: 1.8; white-space: pre-wrap;" v-html="creator.intro"></p>
+            
+            <div class="example-questions" v-if="creator.questions && creator.questions.length > 0">
+              <h4>例題</h4>
+              <ul>
+                <li v-for="q in creator.questions">
+                  <details>
+                    <summary><span class="q-text">Q. {{ q.text }}</span></summary>
+                    <span class="a-text">A. {{ q.answer }}</span>
+                  </details>
+                </li>
+              </ul>
+            </div>
           </div>
+
+          <!-- 右側（スマホ時は下部）：プロフィール画像 -->
+          <div class="creator-image" v-if="creator.profileImage">
+            <img :src="creator.profileImage" :alt="creator.name + 'のプロフィール画像'" />
+          </div>
+
         </div>
         <div class="mizuhiki-line" v-if="index < creators.length - 1" v-fade></div>
       </template>
@@ -747,6 +773,7 @@
       {
         name: 'こばやし', 
         icon: 'MEOTO_logo_icon-wan_red.svg',
+        profileImage: 'prof_koba2x.png',
         intro: '数学を教えることで、生計を立てています。ずいぶん長いことピアノを弾いていて、今でもたまにビッグバンドジャズの本番に出たりします。ジャズ以外も聞きますが、私が好きなものはあまりクイズに出ないので、今日はたくさん出そうと思います。電王戦をきっかけに将棋にはまり、10年が経ちました。好きな戦法は真部流です。世の中のお笑いは中高時代にすべて見つくしたので、今のお笑いはほとんど見ません。料理は作るのも食べるのも好きです。ちいかわですか？クイズ大会に出るより先に、映画を見てきてください。',
         questions: [ 
           { text: '【二要素回答してください】原作では「24601」であったが、発音しにくいという理由から日本公演では「24653」に変更された、ミュージカル『レ・ミゼラブル』において、この５桁の数字が表すものは何でしょう?', answer: 'ジャン・バルジャンの囚人番号' }, 
@@ -757,6 +784,7 @@
       {
         name: 'サノ', 
         icon: 'MEOTO_logo_icon-wan_gold.svg',
+        profileImage: 'prof_sano2x.png',
         intro: '数学を活かすことで、生計を立てています。ヘルスケア系のデータ利活用に携わっています。数学科卒なので経歴的には理系ですが、小学生時代から三国志にハマっていた影響で歴史が好きです。といっても高校範囲、特に世界史のほとんどはクイズを始めてからのキャッチアップなのでまだまだですが、ヨーロッパ史とかもっとゆっくり学んでみたいなと思っています。長らくスポーツ観戦は野球一本槍でしたが、最近はW杯などの影響もありすっかりサッカーにハマり始めています。今回は好きなものを出しつつも、できるだけ幅広く面白いと思ったものを用意できればなと思っています。',
         questions: [ 
           { text: '本来は定義不能だが毎年開幕戦の日には尼崎中央3丁目商店街で阪神タイガースの143が"点灯"している、他チームの結果に関わらず自チームが優勝するために必要な勝利数のことを何というでしょう?', answer: 'マジックナンバー' },
@@ -767,6 +795,7 @@
       {
         name: '白くま',
         icon: 'MEOTO_logo_icon-wan_gold.svg',
+        profileImage: 'prof_shirokuma2x.png',
         intro: '学生時代一番好きだった科目は数学です。学生時代は本屋でバイトして、就職して数年は図書館で働いていました。今は時間がないため、全然読書していないですね。命が足りません。<br>映画館で映画を観るのが好きです。映画との出会いは1回しか体験できないので、初見の映画はできるだけ映画館で観ることにこだわっています。好きなジャンルは「バディもの」と「胸糞」です。',
         questions: [
           { text: 'ナチスに傾倒していた少年が、母親がかくまっていたユダヤ人の少女と出会ったことで自らの信念に疑問を持ち、ヒトラーのナショナリズムに向き合っていくという内容のタイカ・ワイティティ監督の映画は何でしょう？', answer: '『ジョジョ・ラビット』' },
@@ -777,6 +806,7 @@
       {
         name: 'なかむー',
         icon: 'MEOTO_logo_icon-wan_red.svg',
+        profileImage: 'prof_nakamu2x.png',
         intro: '３人の数学系の人に囲まれた、美術系専攻のなかむーです。デザインまわりの仕事をしています。かつて白くまと同じ本屋でバイトをしていました。軽めのミステリ、児童文学、軽めの自然科学あたりを通りつつ、漫画とゲームも好きです。最近のお気に入り作品は「プロジェクト・ヘイル・メアリー」。東北からの上京組。注）この大会では諸事情により鳥の問題はでません。ご留意ください。<br>せっかくなので自分のコーナーではビジュアル問題を多めに用意したいと思っています。',
         questions: [
           { text: '参加者がそれぞれ手料理や飲み物を持ち寄り、みんなで分けて楽しむ形式のパーティーのことを、「鍋」と「幸運」を意味する英語を組み合わせて何と言うでしょう？', answer: 'ポットラックパーティー' },
